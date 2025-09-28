@@ -142,3 +142,76 @@ export const generateMockComments = (count: number = 50): Comment[] => {
 
   return comments;
 };
+// ...existing code...
+export type AiRecommendation = {
+    id: string;
+    text: string;
+    suggestedChange: string;
+    priority: 'Low' | 'Medium' | 'High';
+    changeRequired: boolean;
+};
+
+export type RowItem = {
+    id: string;
+    name: string;
+    status: string;
+    aiRecommendation: AiRecommendation; // single recommendation, not array
+    // other cols...
+};
+
+
+// Example AI recommendations mapped to sections
+const sectionRecommendations: Record<string, AiRecommendation> = {
+  'sec-001': {
+    id: 'sec-001-rec',
+    text: 'Clarify the scope of what qualifies as personal data.',
+    suggestedChange: 'Add examples of identifiers such as IP addresses or device IDs.',
+    priority: 'High',
+    changeRequired: true
+  },
+  'sec-002': {
+    id: 'sec-002-rec',
+    text: 'Jurisdictional scope may create conflicts with international law.',
+    suggestedChange: 'Explicitly state cross-border applicability exceptions.',
+    priority: 'Medium',
+    changeRequired: true
+  },
+  'sec-003': {
+    id: 'sec-003-rec',
+    text: 'Right to access may need clearer timelines for compliance.',
+    suggestedChange: 'Define a 30-day maximum response window for requests.',
+    priority: 'High',
+    changeRequired: true
+  },
+  'sec-004': {
+    id: 'sec-004-rec',
+    text: 'Right to deletion may conflict with legal retention requirements.',
+    suggestedChange: 'Add exceptions for healthcare and financial data retention.',
+    priority: 'Medium',
+    changeRequired: true
+  },
+  'sec-005': {
+    id: 'sec-005-rec',
+    text: 'Data Protection Officer requirement may burden small firms.',
+    suggestedChange: 'Allow SMEs to outsource DPO role instead of hiring full-time.',
+    priority: 'Low',
+    changeRequired: false
+  },
+  'sec-006': {
+    id: 'sec-006-rec',
+    text: '72-hour breach reporting may be impractical in all cases.',
+    suggestedChange: 'Extend deadline to 5 business days for non-critical incidents.',
+    priority: 'High',
+    changeRequired: true
+  }
+};
+
+// Create mock rows — one per section
+export const mockRows: RowItem[] = mockDraft.chapters.flatMap(ch =>
+  ch.sections.map(sec => ({
+    id: `${sec.id}-row`,
+    name: sec.title,
+    status: 'Open', // default status for demo
+    aiRecommendation: sectionRecommendations[sec.id]
+  }))
+);

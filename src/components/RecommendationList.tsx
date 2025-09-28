@@ -8,6 +8,7 @@ interface RecommendationListProps {
 }
 
 export const RecommendationList: React.FC<RecommendationListProps> = ({ sections, draft }) => {
+  // Icon based on section AI recommendation type
   const getRecommendationIcon = (recommendation: string) => {
     switch (recommendation) {
       case 'remove':
@@ -31,10 +32,6 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ sections
   };
 
   const getRecommendationText = (section: SectionAnalytics) => {
-    const sectionData = draft.chapters
-      .flatMap(ch => ch.sections)
-      .find(s => s.id === section.sectionId);
-
     switch (section.recommendation) {
       case 'remove':
         return `Strong negative sentiment (${section.sentimentBreakdown.negative} comments) and ${section.userChoiceBreakdown.removal} removal requests suggest this section should be reconsidered.`;
@@ -45,7 +42,8 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ sections
     }
   };
 
-  const highPriorityRecommendations = sections.filter(s => s.recommendation !== 'ignore');
+  // Only show sections that are not marked as "ignore"
+  const relevantSections = sections.filter(s => s.recommendation !== 'ignore');
 
   return (
     <div className="bg-white rounded-lg shadow-sm">
@@ -60,7 +58,7 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ sections
       </div>
 
       <div className="p-6">
-        {highPriorityRecommendations.length === 0 ? (
+        {relevantSections.length === 0 ? (
           <div className="text-center py-8">
             <CheckCircle className="w-12 h-12 text-green-600 mx-auto mb-4" />
             <h4 className="text-lg font-medium text-gray-900 mb-2">No High-Priority Actions Required</h4>
@@ -70,7 +68,7 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ sections
           </div>
         ) : (
           <div className="space-y-4">
-            {highPriorityRecommendations.map(section => {
+            {relevantSections.map(section => {
               const sectionData = draft.chapters
                 .flatMap(ch => ch.sections)
                 .find(s => s.id === section.sectionId);
@@ -102,11 +100,9 @@ export const RecommendationList: React.FC<RecommendationListProps> = ({ sections
                           </span>
                         </div>
                       </div>
-                      
                       <p className="text-gray-700 mb-3">
                         {getRecommendationText(section)}
                       </p>
-                      
                       <div className="flex items-center justify-between text-sm text-gray-600">
                         <span>
                           {section.totalComments} total comments • 
